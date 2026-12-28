@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiResource } from '../hooks/useApiResource.js';
 
 type WorkoutSuggestion = {
   title: string;
@@ -11,10 +12,29 @@ type WorkoutSuggestion = {
 
 export default function Workouts() {
   const userEmail = 'mona@example.com';
-  const { data, loading, error } = useApiResource<{ suggestions: WorkoutSuggestion[] }>(
-    `/api/workouts/suggestions/${encodeURIComponent(userEmail)}`,
-  );
-  const suggestions = data?.suggestions ?? [];
+  const [suggestions, setSuggestions] = useState<WorkoutSuggestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ suggestions: WorkoutSuggestion[] }>(
+      `/api/workouts/suggestions/${encodeURIComponent(userEmail)}`,
+    )
+      .then(({ suggestions: result }) => {
+        if (active) setSuggestions(result);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : 'The request failed.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>

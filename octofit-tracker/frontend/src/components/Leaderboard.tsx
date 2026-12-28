@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiResource } from '../hooks/useApiResource.js';
 
 type LeaderboardEntry = {
   teamName: string;
@@ -8,8 +9,27 @@ type LeaderboardEntry = {
 };
 
 export default function Leaderboard() {
-  const { data, loading, error } = useApiResource<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard');
-  const entries = data?.leaderboard ?? [];
+  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard')
+      .then(({ leaderboard: result }) => {
+        if (active) setEntries(result);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : 'The request failed.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>

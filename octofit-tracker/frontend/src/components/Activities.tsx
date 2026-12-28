@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiResource } from '../hooks/useApiResource.js';
 
 type Activity = {
   _id?: string;
@@ -9,8 +10,27 @@ type Activity = {
 };
 
 export default function Activities() {
-  const { data, loading, error } = useApiResource<{ activities: Activity[] }>('/api/activities');
-  const activities = data?.activities ?? [];
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ activities: Activity[] }>('/api/activities')
+      .then(({ activities: result }) => {
+        if (active) setActivities(result);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : 'The request failed.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>

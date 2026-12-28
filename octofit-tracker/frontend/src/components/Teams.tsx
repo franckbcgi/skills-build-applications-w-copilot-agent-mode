@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiResource } from '../hooks/useApiResource.js';
 
 type Team = {
   _id?: string;
@@ -9,8 +10,27 @@ type Team = {
 };
 
 export default function Teams() {
-  const { data, loading, error } = useApiResource<{ teams: Team[] }>('/api/teams');
-  const teams = data?.teams ?? [];
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ teams: Team[] }>('/api/teams')
+      .then(({ teams: result }) => {
+        if (active) setTeams(result);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : 'The request failed.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
