@@ -30,20 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-  - Build four routed React views that use the shared API client and expose loading, success, empty, and accessible error states.
-- Logic tier decision:
-  - Keep HTTP validation and route handling in Express, with database and domain behavior in service functions.
-- Data tier decision:
-  - Use Mongoose schemas for required fields and use stable upsert-based seed logic that preserves unrelated records.
-- Activity tracking approach:
-  - Validate user/team ObjectIds and existing references; create activities with submitted fields plus computed positive points and an occurred-at timestamp.
-- Team management approach:
-  - Require name and mascot, default members to an empty array, and expose member IDs on create/list responses.
-- Leaderboard approach:
-  - Aggregate activity points per team, sort highest first, and assign sequential 1-based ranks.
-- Workout suggestions approach:
-  - Resolve the user by email, correlate recent activity or fitness goal with workout focus, and return a deliberate 4xx for unknown users.
+- Presentation tier decision: Build four routed React views that use the shared API client and expose loading, success, empty, and accessible error states.
+- Logic tier decision: Keep HTTP validation and route handling in Express, with database and domain behavior in service functions.
+- Data tier decision: Use Mongoose schemas for required fields and use stable upsert-based seed logic that preserves unrelated records.
+- Activity tracking approach: Validate user/team ObjectIds and existing references; create activities with submitted fields plus computed positive points and an occurred-at timestamp.
+- Team management approach: Require name and mascot, default members to an empty array, and expose member IDs on create/list responses.
+- Leaderboard approach: Aggregate activity points per team, sort highest first, and assign sequential 1-based ranks.
+- Workout suggestions approach: Resolve the user by email, correlate recent activity or fitness goal with workout focus, and return a deliberate 4xx for unknown users.
 
 ## Test plan
 
